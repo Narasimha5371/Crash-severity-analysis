@@ -1,0 +1,25 @@
+# Virtual environments & Python caches
+.venv312/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Datasets & model weights
+data/
+checkpoints/*.pt
+checkpoints/*.pth
+
+# Logs & LaTeX build artifacts
+*.log
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.toc
+
+# Environment, IDE & OS files
+.env
+.vscode/
+.DS_Store
+Thumbs.db

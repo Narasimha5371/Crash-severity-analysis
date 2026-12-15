@@ -1,0 +1,9 @@
+{
+  "model_name": "swin",
+  "duration_seconds": 594.0,
+  "total_energy_kwh": 0.008799,
+  "cpu_energy_kwh": 0.004114,
+  "gpu_energy_kwh": 0.003047,
+  "ram_energy_kwh": 0.001638,
+  "emissions_kg_co2": 0.006277
+}

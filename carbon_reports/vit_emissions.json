@@ -1,0 +1,9 @@
+{
+  "model_name": "vit",
+  "duration_seconds": 663.0,
+  "total_energy_kwh": 0.008345,
+  "cpu_energy_kwh": 0.004649,
+  "gpu_energy_kwh": 0.001864,
+  "ram_energy_kwh": 0.001832,
+  "emissions_kg_co2": 0.005954
+}

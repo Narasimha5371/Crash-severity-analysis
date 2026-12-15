@@ -1,0 +1,96 @@
+data:
+  repo_id: "YashKukreja23/NHTSA-CISS-2017-to-2024"
+  years: [2017, 2018, 2019]
+  year: 2017
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  image_dir: null
+  # Labeled real-image / video-frame dataset with train/val/test/{low,medium,high} folders.
+  external_image_dir: "data/external_images"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_state: 42
+  kabco_mapping:
+    low: [0, 1]      # O: No Injury, C: Possible Injury
+    medium: [2]      # B: Suspected Minor Injury
+    high: [3, 4]     # A: Suspected Serious Injury, K: Fatal Injury
+  target_names: ["Low", "Medium", "High"]
+
+training:
+  max_epochs: 50
+  patience: 7
+  batch_size: 16
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  num_classes: 3
+  use_class_weights: true
+  lr_scheduler: "cosine"
+  min_lr: 0.000001
+  num_workers: 4
+  label_smoothing: 0.05
+  gradient_clip_norm: 1.0
+  models:
+    cnn:
+      learning_rate: 0.0001
+      weight_decay: 0.01
+      label_smoothing: 0.05
+      gradient_clip_norm: 1.0
+      use_class_weights: true
+      monitor: "accuracy"
+    vit:
+      learning_rate: 0.0001
+      weight_decay: 0.01
+      label_smoothing: 0.05
+      gradient_clip_norm: 1.0
+      use_class_weights: true
+      monitor: "accuracy"
+    swin:
+      learning_rate: 0.00005
+      weight_decay: 0.02
+      label_smoothing: 0.05
+      gradient_clip_norm: 1.0
+      use_class_weights: true
+      monitor: "accuracy"
+    maxvit:
+      learning_rate: 0.0001
+      weight_decay: 0.01
+      label_smoothing: 0.05
+      gradient_clip_norm: 1.0
+      use_class_weights: true
+      monitor: "accuracy"
+
+models:
+  cnn:
+    name: "resnet18"
+    pretrained: true
+  vit:
+    name: "vit_tiny_patch16_224"
+    pretrained: true
+  swin:
+    name: "swin_tiny_patch4_window7_224"
+    pretrained: true
+    kwargs:
+      drop_rate: 0.1
+      drop_path_rate: 0.15
+  maxvit:
+    name: "maxvit_tiny_tf_224"
+    pretrained: true
+    kwargs:
+      drop_rate: 0.1
+      drop_path_rate: 0.1
+
+carbon:
+  output_dir: "carbon_reports"
+  country_iso_code: "USA"
+  tracking_mode: "process"
+  measure_power_secs: 15
+  grid_emission_factors:
+    off_peak_g_per_kwh: 180.0   # High renewable proportion (wind/solar off-peak)
+    mid_peak_g_per_kwh: 380.0   # Average grid mix
+    on_peak_g_per_kwh: 590.0    # Peaker fossil gas plant peak
+  regional_carbon_intensity:
+    us_west_oregon: 95.0        # Hydro/Wind heavy
+    us_central_iowa: 220.0      # Wind heavy
+    us_east_virginia: 375.0     # PJM regional mix
+    global_average: 475.0
