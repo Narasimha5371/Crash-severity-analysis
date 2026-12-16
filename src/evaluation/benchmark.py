@@ -22,7 +22,7 @@ def run_comparative_benchmark(
 ) -> pd.DataFrame:
     """
     Evaluates all four trained vision models on the test set,
-    plots confusion matrices, merges with carbon data, and produces a benchmark summary.
+    plots confusion matrices, and produces a benchmark summary.
     """
     with open(config_path, "r") as f:
         config = yaml.safe_load(f)
@@ -99,17 +99,7 @@ def run_comparative_benchmark(
     plt.savefig(cm_path, dpi=200)
     plt.close(fig)
 
-    # Merge with carbon emissions if available
-    carbon_csv = os.path.join("carbon_reports", "emissions_summary.csv")
-    if os.path.exists(carbon_csv):
-        df_carbon = pd.read_csv(carbon_csv)
-        df_merged = df_perf.merge(df_carbon, on="model_name", how="left")
-        df_merged["co2_grams"] = (df_merged["emissions_kg_co2"] * 1000).round(2)
-        df_merged["carbon_efficiency"] = (
-            df_merged["macro_f1"] / (df_merged["emissions_kg_co2"] + 1e-7)
-        ).round(2)
-    else:
-        df_merged = df_perf
+    df_merged = df_perf
 
     # Format percentages
     display_df = df_merged.copy()
@@ -125,13 +115,13 @@ def run_comparative_benchmark(
     report.append("# Comparative Vision Architecture Benchmark: Crash Severity Analysis\n")
     report.append("## Overview")
     report.append(
-        "Performance and carbon efficiency comparison across four vision architectures "
-        "trained on multimodal crash representations derived from NHTSA records and crash media:\n"
+        "Performance comparison across vision architectures "
+        "trained on crash media and NHTSA-aligned severity labels:\n"
     )
     cols_to_show = [
         col for col in [
             "model_name", "accuracy", "macro_f1", "weighted_f1", "precision", "recall",
-            "stopped_epoch", "total_time_seconds", "total_energy_kwh", "co2_grams", "carbon_efficiency"
+            "stopped_epoch", "total_time_seconds"
         ] if col in display_df.columns
     ]
     report.append(display_df[cols_to_show].to_markdown(index=False))

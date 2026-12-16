@@ -1,6 +1,6 @@
 # Crash Severity Analysis
 
-Explainable, carbon-aware computer vision framework for automated vehicle damage severity assessment aligned with **NHTSA DAMSEV (Levels 1–7)** and **KABCO** standards.
+Explainable computer vision framework for automated vehicle damage severity assessment aligned with **NHTSA DAMSEV (Levels 1–7)** and **KABCO** standards.
 
 ---
 
@@ -9,19 +9,18 @@ Explainable, carbon-aware computer vision framework for automated vehicle damage
 - **Multi-Architecture Vision Benchmarking:** Compares **Swin Transformer** (`swin_tiny_patch4_window7_224`), **MaxViT** (`maxvit_tiny_tf_224`), **CNN** (`resnet18`), and **ViT** (`vit_tiny_patch16_224`) on real collision imagery.
 - **Single-Pass Explainable AI (XAI):** Uses PyTorch forward activation hooks on the final backbone stage to localize the dominant vehicle impact sector (Front Crumple Zone, Passenger Survival Cell, Underbody, Driver-Side, Passenger-Side) without SHAP/LIME latency overhead.
 - **Video Temporal Peak Impact Detection:** Samples dashcam/crash video keyframes to identify the exact peak-impact timestamp and frame.
-- **Green AI Telemetry:** Tracks training energy (kWh) and emissions ($\mathrm{g\,CO_2eq}$) per architecture via **CodeCarbon**.
 - **Web UI & CLI:** Drag-and-drop web dashboard (`app.py`) and interactive CLI (`predict.py`) outputting NHTSA DAMSEV tier, drivability status, probability bars, XAI decision drivers, and downloadable `.txt` reports.
 
 ---
 
 ## Holdout Test Benchmark (346 Real Crash Images)
 
-| Model | Backbone | Test Accuracy | Macro-F1 | Weighted-F1 | Precision | Recall | Time (s) | $\mathrm{CO_2}$ (g) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Swin** | `swin_tiny_patch4_window7_224` | **88.15%** | **88.07%** | **88.24%** | **88.16%** | **88.10%** | 589.8 | 6.28 |
-| **MaxViT** | `maxvit_tiny_tf_224` | **85.55%** | **85.43%** | **85.68%** | **85.58%** | **85.45%** | 683.0 | 7.90 |
-| **CNN** | `resnet18` | **82.66%** | **82.51%** | **82.76%** | **82.64%** | **82.53%** | 644.4 | 5.83 |
-| **ViT** | `vit_tiny_patch16_224` | **78.90%** | **78.71%** | **79.07%** | **78.99%** | **78.62%** | 659.4 | 5.95 |
+| Model | Backbone | Test Accuracy | Macro-F1 | Weighted-F1 | Precision | Recall | Time (s) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Swin** | `swin_tiny_patch4_window7_224` | **88.15%** | **88.07%** | **88.24%** | **88.16%** | **88.10%** | 589.8 |
+| **MaxViT** | `maxvit_tiny_tf_224` | **85.55%** | **85.43%** | **85.68%** | **85.58%** | **85.45%** | 683.0 |
+| **CNN** | `resnet18` | **82.66%** | **82.51%** | **82.76%** | **82.64%** | **82.53%** | 644.4 |
+| **ViT** | `vit_tiny_patch16_224` | **78.90%** | **78.71%** | **79.07%** | **78.99%** | **78.62%** | 659.4 |
 
 ---
 
@@ -68,14 +67,12 @@ python predict.py --input "path/to/crash_image_or_video.jpg" --model swin
 ├── run_framework.py        # Training & evaluation pipeline orchestrator
 ├── requirements.txt        # Python dependencies
 ├── configs/
-│   └── config.yaml         # Dataset paths, hyperparameters, carbon settings
+│   └── config.yaml         # Dataset paths and hyperparameters
 ├── src/
-│   ├── carbon/             # CodeCarbon tracking & optimization utilities
 │   ├── evaluation/         # Test metrics, confusion matrices, benchmarking
 │   ├── models/             # CNN, ViT, Swin, MaxViT model wrappers & factory
 │   ├── training/           # AMP FP16 trainer & early stopping
 │   └── inference.py        # Prediction, forward-hook XAI & video profiling
 ├── reports/                # Benchmark summaries, CSVs, and plots
-├── carbon_reports/         # Per-model energy & CO2 logs
 └── tests/                  # Pipeline unit tests
 ```

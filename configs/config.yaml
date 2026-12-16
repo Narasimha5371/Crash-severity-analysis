@@ -59,6 +59,13 @@ training:
       gradient_clip_norm: 1.0
       use_class_weights: true
       monitor: "accuracy"
+    hybrid:
+      learning_rate: 0.00004
+      weight_decay: 0.02
+      label_smoothing: 0.05
+      gradient_clip_norm: 1.0
+      use_class_weights: true
+      monitor: "accuracy"
 
 models:
   cnn:
@@ -79,18 +86,8 @@ models:
     kwargs:
       drop_rate: 0.1
       drop_path_rate: 0.1
-
-carbon:
-  output_dir: "carbon_reports"
-  country_iso_code: "USA"
-  tracking_mode: "process"
-  measure_power_secs: 15
-  grid_emission_factors:
-    off_peak_g_per_kwh: 180.0   # High renewable proportion (wind/solar off-peak)
-    mid_peak_g_per_kwh: 380.0   # Average grid mix
-    on_peak_g_per_kwh: 590.0    # Peaker fossil gas plant peak
-  regional_carbon_intensity:
-    us_west_oregon: 95.0        # Hydro/Wind heavy
-    us_central_iowa: 220.0      # Wind heavy
-    us_east_virginia: 375.0     # PJM regional mix
-    global_average: 475.0
+  hybrid:
+    pretrained: true
+    kwargs:
+      drop_rate: 0.2
+      drop_path_rate: 0.15

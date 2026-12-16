@@ -17,8 +17,6 @@ from src.data.media_ingestion import (
 )
 from src.models.factory import build_model, list_available_models
 from src.training.trainer import ModelTrainer
-from src.carbon.tracker import CarbonEmissionTracker
-from src.carbon.optimizer import CarbonAwareOptimizer
 from src.evaluation.benchmark import run_comparative_benchmark
 from src.evaluation.hybrid import run_hybrid_evaluation
 from src.inference import predict_media, format_explanation_report
@@ -71,7 +69,7 @@ def step_ingest_media(config: dict, media_url: str = None, severity: str = "medi
 
 def step_train(config: dict, target_model: str = "all", max_epochs: int = None, batch_size: int = None):
     logger.info("=" * 70)
-    logger.info("STEP 2 & 3: VISION MODEL TRAINING & CARBON EMISSION TRACKING")
+    logger.info("STEP 2 & 3: VISION MODEL TRAINING")
     logger.info("=" * 70)
 
     train_cfg = config["training"]
@@ -110,14 +108,6 @@ def step_train(config: dict, target_model: str = "all", max_epochs: int = None, 
             model_kwargs=model_cfg.get("kwargs")
         )
 
-        # Initialize Carbon Tracker
-        tracker = CarbonEmissionTracker(
-            project_name=family,
-            output_dir=config["carbon"]["output_dir"],
-            country_iso_code=config["carbon"].get("country_iso_code", "USA")
-        )
-        tracker.start()
-
         # Standardized Trainer
         family_train_cfg = train_cfg.get("models", {}).get(family, {})
         trainer = ModelTrainer(
@@ -140,11 +130,7 @@ def step_train(config: dict, target_model: str = "all", max_epochs: int = None, 
             monitor=family_train_cfg.get("monitor", train_cfg.get("monitor", "loss"))
         )
 
-        try:
-            trainer.fit(train_loader, val_loader)
-        finally:
-            # Stop and log carbon emissions
-            tracker.stop()
+        trainer.fit(train_loader, val_loader)
 
 def step_evaluate(config: dict):
     logger.info("=" * 70)
@@ -157,25 +143,17 @@ def step_evaluate(config: dict):
     )
     return df_results
 
-def step_carbon_analysis(config: dict, performance_df: pd.DataFrame = None):
-    logger.info("=" * 70)
-    logger.info("STEP 5: CARBON-AWARE COMPUTING OPTIMIZATION & SCHEDULING")
-    logger.info("=" * 70)
-    optimizer = CarbonAwareOptimizer()
-    optimizer.generate_optimization_report(performance_df=performance_df)
-    logger.info("Step 5 Completed: Carbon optimization report generated in reports/carbon_optimization_report.md")
-
 def main():
     parser = argparse.ArgumentParser(description="Multimodal Framework for Crash Severity Analysis")
     parser.add_argument(
         "--step",
-        choices=["all", "prepare_data", "ingest_media", "train", "evaluate", "hybrid", "carbon_analysis"],
+        choices=["all", "prepare_data", "ingest_media", "train", "evaluate", "hybrid"],
         default="all",
         help="Pipeline step to execute"
     )
     parser.add_argument(
         "--model",
-        choices=["all", "cnn", "vit", "swin", "maxvit"],
+        choices=["all", "cnn", "vit", "swin", "maxvit", "hybrid"],
         default="all",
         help="Vision architecture to train"
     )
@@ -221,15 +199,11 @@ def main():
     if args.step in ["all", "train"]:
         step_train(config, target_model=args.model, max_epochs=args.epochs, batch_size=args.batch_size)
 
-    perf_df = None
     if args.step in ["all", "evaluate"]:
-        perf_df = step_evaluate(config)
-
-    if args.step in ["all", "carbon_analysis"]:
-        step_carbon_analysis(config, performance_df=perf_df)
+        step_evaluate(config)
 
     logger.info("=" * 70)
-    logger.info("EXECUTION COMPLETE! Review reports/ for benchmark and carbon figures.")
+    logger.info("EXECUTION COMPLETE! Review reports/ for benchmark figures.")
     logger.info("=" * 70)
 
 if __name__ == "__main__":

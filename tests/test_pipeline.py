@@ -7,7 +7,6 @@ import pandas as pd
 from src.data.preprocess import map_kabco_severity
 from src.models.factory import build_model
 from src.training.trainer import EarlyStopping
-from src.carbon.optimizer import CarbonAwareOptimizer
 from src.models.hybrid import ProbabilityEnsemble
 
 class TestMultimodalFramework(unittest.TestCase):
@@ -76,25 +75,6 @@ class TestMultimodalFramework(unittest.TestCase):
         self.assertEqual(tuple(probabilities.shape), (2, 2))
         self.assertTrue(torch.allclose(probabilities.sum(dim=1), torch.ones(2)))
         self.assertGreater(probabilities[0, 0].item(), probabilities[0, 1].item())
-
-    def test_carbon_optimizer_logic(self):
-        optimizer = CarbonAwareOptimizer()
-        dummy_summary = pd.DataFrame([{
-            "model_name": "cnn",
-            "duration_seconds": 100.0,
-            "total_energy_kwh": 0.05,
-            "emissions_kg_co2": 0.02
-        }])
-        temp_csv = "tests_emissions_temp.csv"
-        dummy_summary.to_csv(temp_csv, index=False)
-
-        try:
-            analyzed = optimizer.analyze_scheduling_strategies(emissions_csv=temp_csv)
-            self.assertIn("carbon_savings_percent", analyzed.columns)
-            self.assertGreater(analyzed["carbon_savings_percent"].iloc[0], 50.0)
-        finally:
-            if os.path.exists(temp_csv):
-                os.remove(temp_csv)
 
 if __name__ == "__main__":
     unittest.main()

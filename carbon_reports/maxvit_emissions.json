@@ -1,9 +1,0 @@
-{
-  "model_name": "maxvit",
-  "duration_seconds": 686.52,
-  "total_energy_kwh": 0.011075,
-  "cpu_energy_kwh": 0.004538,
-  "gpu_energy_kwh": 0.004639,
-  "ram_energy_kwh": 0.001897,
-  "emissions_kg_co2": 0.007901
-}
