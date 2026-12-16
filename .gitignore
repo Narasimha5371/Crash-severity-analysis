@@ -5,21 +5,53 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Datasets & model weights
 data/
-checkpoints/*.pt
-checkpoints/*.pth
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
 
-# Logs & LaTeX build artifacts
+# Local secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Generated reports, training outputs, and logs
+carbon_reports/
+reports/benchmark_metrics.csv
+reports/hybrid_metrics.json
+reports/figures/*.png
 *.log
-reports/*.aux
-reports/*.log
-reports/*.out
-reports/*.toc
+*.tfevents
+lightning_logs/
+wandb/
+outputs/
+build/
+dist/
+*.egg-info/
+
+# LaTeX build artifacts and local draft containing personal contact details
+ieee_paper.tex
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.pdf
 
 # Environment, IDE & OS files
-.env
-.vscode/
 .DS_Store
 Thumbs.db
+desktop.ini
